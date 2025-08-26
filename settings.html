@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الإعدادات - MicroPOS</title>
+<style>
+:root{
+  --bg-dark: #0f1720; --panel-dark:#0b1220; --muted:#9CA3AF; --accent:#10B981; --danger:#EF4444;
+  --bg-light: #f6f7fb; --panel-light:#ffffff; --text-light:#0b1220;
+}
+*{box-sizing:border-box;font-family: 'Cairo', sans-serif; }
+body{margin:0;transition:background .2s,color .2s;}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:260px;padding:18px;border-left:1px solid rgba(0,0,0,0.04);}
+.brand{display:flex;gap:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,0.03);}
+.brand img{width:44px;height:44px;border-radius:8px}
+.nav{list-style:none;padding:0;margin-top:12px;overflow:auto}
+.nav li{margin:8px 0}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;text-decoration:none;color:inherit}
+.main{flex:1;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(0,0,0,0.03)}
+.container{padding:18px;flex:1;overflow:auto}
+.card{padding:14px;border-radius:10px;margin-bottom:12px}
+.table{width:100%;border-collapse:collapse;margin-top:8px}
+.table th,.table td{padding:8px;border-bottom:1px solid rgba(0,0,0,0.06);text-align:right}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+input,select,textarea{padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);width:100%}
+.btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+.small{padding:6px 8px;font-size:13px;border-radius:6px}
+
+/* Dark theme */
+body[data-theme="dark"]{background:var(--bg-dark);color:#E6EEF3}
+body[data-theme="dark"] .sidebar{background:linear-gradient(180deg,#0d1620,#0b1220);color:#cfe8e3;border-left:1px solid rgba(255,255,255,0.02)}
+body[data-theme="dark"] .brand{border-bottom:1px solid rgba(255,255,255,0.03)}
+body[data-theme="dark"] .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+body[data-theme="dark"] .btn.primary{background:linear-gradient(90deg,#10B981,#06A77D);color:#001}
+
+/* Light theme */
+body[data-theme="light"]{background:var(--bg-light);color:var(--text-light)}
+body[data-theme="light"] .sidebar{background:var(--panel-light);color:var(--text-light);border-left:1px solid rgba(0,0,0,0.04)}
+body[data-theme="light"] .brand{border-bottom:1px solid rgba(0,0,0,0.06)}
+body[data-theme="light"] .card{background:var(--panel-light);box-shadow:0 6px 16px rgba(2,6,23,0.06)}
+body[data-theme="light"] .btn.primary{background:linear-gradient(90deg,#0ea45b,#088a4d);color:#fff}
+
+/* responsiveness */
+@media(max-width:900px){
+  .sidebar{display:none}
+  .app{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="sidebar card" role="navigation">
+  <div class="brand">
+    <img src="assets/logo.svg" alt="logo">
+    <div>
+      <strong>MicroPOS</strong><div class="muted small">v2.0</div>
+    </div>
+  </div>
+  <ul class="nav">
+    <li><a href="index.html">🏠 اللوحة</a></li>
+    <li><a href="inventory.html">📦 المخزون</a></li>
+    <li><a href="customers.html">👥 العملاء</a></li>
+    <li><a href="suppliers.html">🏭 الموردون</a></li>
+    <li><a href="sales.html">🧾 فواتير البيع</a></li>
+    <li><a href="purchases.html">🧾 فواتير الشراء</a></li>
+    <li><a href="cash.html">💰 الصندوق</a></li>
+    <li><a href="expenses.html">💸 المصروفات</a></li>
+    <li><a href="reports.html">📊 التقارير</a></li>
+    <li><a href="settings.html">⚙️ الإعدادات</a></li>
+    <li><a id="logoutBtn" href="login.html">⎋ تسجيل خروج</a></li>
+  </ul>
+</div>
+
+<div class="main">
+  <header class="topbar card">
+    <div><strong>الإعدادات</strong></div>
+    <div><button class="btn" id="exportBtn">تصدير</button> <button class="btn" id="importBtn">استيراد</button><input id="importFile" type="file" style="display:none"></div>
+  </header>
+  <main class="container">
+
+<section class="card">
+  <label>اسم المتجر</label><input id="s_name">
+  <label>العملة</label><input id="s_currency" placeholder="₪">
+  <label>نسبة الضريبة الافتراضية (%)</label><input id="s_tax" type="number" step="0.01">
+  <div class="row"><button class="btn primary" id="save">حفظ</button><button class="btn" id="reset">تحميل بيانات تجريبية</button><label style="margin-left:12px"><input type="checkbox" id="themeToggle"> تفعيل الوضع الفاتح</label></div>
+  <p class="muted">البيانات محفوظة محليًا. استخدم "تصدير" لحفظ نسخة احتياطية.</p>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var d=loadData(); var s=d.settings||{}; document.getElementById('s_name').value=s.storeName||''; document.getElementById('s_currency').value=s.currency||'₪'; document.getElementById('s_tax').value=s.tax||0; var theme=localStorage.getItem('micropos_theme')||'dark'; document.getElementById('themeToggle').checked = (theme==='light'); document.body.setAttribute('data-theme', theme);
+  document.getElementById('save').addEventListener('click', function(){ var d=loadData(); d.settings={storeName:document.getElementById('s_name').value,currency:document.getElementById('s_currency').value,tax:parseFloat(document.getElementById('s_tax').value)||0}; saveData(d); alert('تم الحفظ'); });
+  document.getElementById('reset').addEventListener('click', function(){ if(confirm('تحميل بيانات تجريبية؟')){ localStorage.removeItem('micropos_data'); location.reload(); } });
+  document.getElementById('themeToggle').addEventListener('change', function(){ var nt = this.checked ? 'light' : 'dark'; localStorage.setItem('micropos_theme', nt); document.body.setAttribute('data-theme', nt); });
+});
+</script>
+
+  </main>
+</div>
+</div>
+
+<script>
+// Authentication guard
+if(location.pathname.indexOf('login.html')===-1){
+  if(localStorage.getItem('micropos_user')!=='admin'){ location.href='login.html'; }
+}
+
+// load/save helpers
+function loadData(){ return JSON.parse(localStorage.getItem('micropos_data')||'{}'); }
+function saveData(d){ localStorage.setItem('micropos_data', JSON.stringify(d)); }
+
+// logout link behavior (if exists)
+document.addEventListener('DOMContentLoaded', function(){
+  var l = document.getElementById('logoutBtn');
+  if(l){ l.addEventListener('click', function(){ localStorage.removeItem('micropos_user'); }); }
+  // theme init
+  var theme = localStorage.getItem('micropos_theme') || 'dark';
+  document.body.setAttribute('data-theme', theme);
+});
+</script>
+
+<script>
+// export/import handlers available on all pages
+document.addEventListener('DOMContentLoaded', function(){
+  var exp = document.getElementById('exportBtn');
+  var imp = document.getElementById('importBtn');
+  var input = document.getElementById('importFile');
+  if(exp){ exp.addEventListener('click', function(){ var data=localStorage.getItem('micropos_data')||'{}'; var blob=new Blob([data],{type:'application/json'}); var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='micropos_backup.json'; a.click(); }); }
+  if(imp && input){ imp.addEventListener('click', function(){ input.click(); }); input.addEventListener('change', function(e){ var f=e.target.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ try{ JSON.parse(r.result); localStorage.setItem('micropos_data', r.result); alert('تم استيراد البيانات'); location.reload(); }catch(err){ alert('ملف غير صالح'); } }; r.readAsText(f); }); }
+});
+</script>
+</body>
+</html>
